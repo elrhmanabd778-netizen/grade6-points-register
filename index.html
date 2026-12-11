@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دفتر نقاط الصف السادس</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: #101736; color: #f5f1e3; min-height: 100vh; padding: 24px 14px 40px; }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  header { text-align: center; padding: 28px 16px 20px; border: 2px solid #d4af37; border-radius: 18px; background: #1b2a5e; margin-bottom: 20px; }
+  header h1 { font-size: 30px; color: #e8c86e; margin-bottom: 6px; }
+  header p { color: #cfd6f2; font-size: 15px; }
+  .stats { display: flex; gap: 12px; margin-bottom: 20px; }
+  .stat { flex: 1; background: #1b2a5e; border: 1px solid #d4af37; border-radius: 14px; padding: 14px; text-align: center; }
+  .stat b { display: block; font-size: 24px; color: #e8c86e; }
+  .stat span { font-size: 13px; color: #cfd6f2; }
+  table { width: 100%; border-collapse: collapse; background: #1b2a5e; border-radius: 14px; overflow: hidden; }
+  th, td { padding: 13px 10px; text-align: center; font-size: 16px; }
+  th { background: #d4af37; color: #1b2a5e; font-size: 15px; }
+  td.name { text-align: right; font-weight: 600; }
+  tr:nth-child(even) td { background: rgba(255,255,255,.05); }
+  .empty { text-align: center; padding: 44px 18px; background: #1b2a5e; border: 1px dashed #d4af37; border-radius: 14px; color: #cfd6f2; font-size: 17px; line-height: 1.9; }
+  footer { text-align: center; margin-top: 24px; color: #9aa6d6; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🏆 دفتر نقاط الصف السادس</h1>
+    <p>اللغة العربية — نقاط الاختبارات اليومية</p>
+  </header>
+  <div class="stats">
+    <div class="stat"><b id="count">0</b><span>طالب وطالبة</span></div>
+    <div class="stat"><b id="total">0</b><span>مجموع النقاط</span></div>
+    <div class="stat"><b id="top">—</b><span>الأول</span></div>
+  </div>
+  <div id="board"></div>
+  <footer>مستر عبدالرحمن سنوسي — معلم اللغة العربية</footer>
+</div>
+<script>
+fetch('data.json').then(r => r.json()).then(data => {
+  const students = (data.students || []).slice().sort((a, b) => b.points - a.points);
+  document.getElementById('count').textContent = students.length;
+  document.getElementById('total').textContent = students.reduce((s, x) => s + x.points, 0);
+  document.getElementById('top').textContent = students.length ? students[0].name : '—';
+  const board = document.getElementById('board');
+  if (!students.length) {
+    board.innerHTML = '<div class="empty">الدفتر لسه فاضي وبيبدأ من الصفر 🌱<br>أول نقاط هتتسجل هنا بعد الاختبار الجاي، شدوا حيلكم يا أبطال!</div>';
+    return;
+  }
+  let rank = 0, prev = null;
+  const rows = students.map((s, i) => {
+    if (s.points !== prev) { rank = i + 1; prev = s.points; }
+    const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank;
+    return `<tr><td>${medal}</td><td class="name">${s.name}</td><td>${s.class || ''}</td><td><b>${s.points}</b></td></tr>`;
+  }).join('');
+  board.innerHTML = `<table><thead><tr><th>الترتيب</th><th>الاسم</th><th>الفصل</th><th>النقاط</th></tr></thead><tbody>${rows}</tbody></table>`;
+}).catch(() => {
+  document.getElementById('board').innerHTML = '<div class="empty">الدفتر لسه فاضي وبيبدأ من الصفر 🌱</div>';
+});
+</script>
+</body>
+</html>
